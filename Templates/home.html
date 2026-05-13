@@ -1,0 +1,168 @@
+{% extends 'base.html' %}
+
+{% block title %}StrokeGuard AI – Home{% endblock %}
+
+{% block extra_head %}
+<style>
+.hero {
+  min-height: calc(100vh - 68px);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  text-align: center; padding: 60px 24px;
+}
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(79,142,247,0.12); border: 1px solid rgba(79,142,247,0.3);
+  color: var(--accent); padding: 6px 18px; border-radius: 30px;
+  font-size: 0.82rem; font-weight: 600; letter-spacing: 0.05em; margin-bottom: 28px;
+}
+.hero h1 {
+  font-family: 'Outfit', sans-serif;
+  font-size: clamp(2.4rem, 6vw, 4.5rem);
+  font-weight: 800; line-height: 1.1; max-width: 820px; margin-bottom: 22px;
+}
+.hero h1 .highlight {
+  background: linear-gradient(90deg, var(--accent), #a78bfa, var(--accent));
+  background-size: 200% auto;
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  animation: shimmer 3s linear infinite;
+}
+@keyframes shimmer { to { background-position: 200% center; } }
+.hero p { font-size: 1.1rem; color: var(--text-muted); max-width: 560px; line-height: 1.7; margin-bottom: 40px; }
+.hero-actions { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; margin-bottom: 80px; }
+
+/* PULSE */
+.pulse-container { position: relative; width: 120px; height: 120px; margin: 0 auto 60px; }
+.pulse-dot {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 3rem; z-index: 2;
+  background: linear-gradient(135deg, rgba(79,142,247,0.2), rgba(123,94,167,0.2));
+  border: 2px solid var(--border); border-radius: 50%; backdrop-filter: blur(10px);
+}
+.pulse-ring {
+  position: absolute; inset: 0; border-radius: 50%;
+  border: 2px solid var(--accent);
+  animation: pulse-ring 2s ease-out infinite;
+}
+.pulse-ring:nth-child(2) { animation-delay: 0.6s; }
+.pulse-ring:nth-child(3) { animation-delay: 1.2s; }
+
+/* STATS */
+.stats-strip {
+  display: flex; justify-content: center; gap: 40px;
+  padding: 32px; border-top: 1px solid var(--border); flex-wrap: wrap;
+}
+.stat-item { text-align: center; }
+.stat-number {
+  font-family: 'Outfit', sans-serif; font-size: 2rem; font-weight: 800;
+  background: linear-gradient(90deg, var(--accent), #a78bfa);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.stat-label { font-size: 0.82rem; color: var(--text-muted); margin-top: 4px; }
+
+/* FEATURES */
+.features { padding: 80px 40px; max-width: 1100px; margin: 0 auto; }
+.section-title { font-family: 'Outfit', sans-serif; font-size: 2rem; font-weight: 700; text-align: center; margin-bottom: 12px; }
+.section-sub { text-align: center; color: var(--text-muted); margin-bottom: 48px; }
+.feat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; }
+.feat-card { padding: 32px 28px; }
+.feat-icon { width: 52px; height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; margin-bottom: 20px; }
+.feat-icon.blue   { background: rgba(79,142,247,0.15); }
+.feat-icon.purple { background: rgba(123,94,167,0.15); }
+.feat-icon.green  { background: rgba(16,185,129,0.15); }
+.feat-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 10px; }
+.feat-desc  { color: var(--text-muted); font-size: 0.9rem; line-height: 1.6; }
+
+/* HOW IT WORKS */
+.how { padding: 80px 40px; max-width: 900px; margin: 0 auto; }
+.steps { display: flex; flex-direction: column; gap: 24px; }
+.step { display: flex; align-items: flex-start; gap: 24px; padding: 28px; }
+.step-num {
+  min-width: 44px; height: 44px; border-radius: 12px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 1.1rem; flex-shrink: 0;
+}
+.step-body h3 { font-size: 1rem; font-weight: 700; margin-bottom: 6px; }
+.step-body p  { color: var(--text-muted); font-size: 0.9rem; line-height: 1.6; }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="hero-badge fade-up">✦ AI-Powered Medical Risk Assessment</div>
+  <div class="pulse-container fade-up fade-up-d1">
+    <div class="pulse-ring"></div>
+    <div class="pulse-ring"></div>
+    <div class="pulse-ring"></div>
+    <div class="pulse-dot">🫀</div>
+  </div>
+  <h1 class="fade-up fade-up-d1">
+    Predict Your <span class="highlight">Stroke Risk</span><br/>with AI Precision
+  </h1>
+  <p class="fade-up fade-up-d2">
+    Our Random Forest model, trained on clinical patient data, delivers instant stroke risk assessments with 84%+ accuracy. Early detection saves lives.
+  </p>
+  <div class="hero-actions fade-up fade-up-d3">
+    <a href="{% url 'predict' %}" class="btn btn-primary" id="hero-cta">🔬 Assess My Risk Now</a>
+    <a href="{% url 'history' %}" class="btn btn-outline" id="hero-history">📊 View History</a>
+  </div>
+  <div class="stats-strip fade-up fade-up-d4">
+    <div class="stat-item"><div class="stat-number">84%</div><div class="stat-label">Model Accuracy</div></div>
+    <div class="stat-item"><div class="stat-number">79%</div><div class="stat-label">ROC-AUC Score</div></div>
+    <div class="stat-item"><div class="stat-number">10</div><div class="stat-label">Clinical Features</div></div>
+    <div class="stat-item"><div class="stat-number">300</div><div class="stat-label">Decision Trees</div></div>
+  </div>
+</section>
+
+<section class="features">
+  <h2 class="section-title">Why StrokeGuard AI?</h2>
+  <p class="section-sub">Built on proven clinical data, powered by state-of-the-art machine learning.</p>
+  <div class="feat-grid">
+    <div class="glass-card feat-card fade-up">
+      <div class="feat-icon blue">⚡</div>
+      <div class="feat-title">Instant Assessment</div>
+      <div class="feat-desc">Get your stroke risk score in under a second. No waiting, no appointments needed.</div>
+    </div>
+    <div class="glass-card feat-card fade-up fade-up-d1">
+      <div class="feat-icon purple">🤖</div>
+      <div class="feat-title">Random Forest Model</div>
+      <div class="feat-desc">Trained with SMOTE balancing &amp; threshold tuning for maximum recall on high-risk cases.</div>
+    </div>
+    <div class="glass-card feat-card fade-up fade-up-d2">
+      <div class="feat-icon green">📋</div>
+      <div class="feat-title">Full History Tracking</div>
+      <div class="feat-desc">All predictions saved to your database. Review past assessments and monitor trends.</div>
+    </div>
+  </div>
+</section>
+
+<section class="how">
+  <h2 class="section-title">How It Works</h2>
+  <p class="section-sub">Three simple steps to your risk assessment.</p>
+  <div class="steps">
+    <div class="glass-card step">
+      <div class="step-num">1</div>
+      <div class="step-body">
+        <h3>Enter Patient Details</h3>
+        <p>Fill in 10 clinical parameters including age, BMI, glucose level, smoking status, and comorbidities.</p>
+      </div>
+    </div>
+    <div class="glass-card step">
+      <div class="step-num">2</div>
+      <div class="step-body">
+        <h3>AI Analysis</h3>
+        <p>Our model applies the same preprocessing pipeline used during training — encoding and scaling — then runs prediction through 300 decision trees.</p>
+      </div>
+    </div>
+    <div class="glass-card step">
+      <div class="step-num">3</div>
+      <div class="step-body">
+        <h3>Get Your Results</h3>
+        <p>Receive a clear risk level (Low / Moderate / High), probability percentage, and a record saved to history.</p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

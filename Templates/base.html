@@ -1,0 +1,180 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}StrokeGuard AI{% endblock %}</title>
+  <meta name="description" content="AI-powered stroke risk prediction using machine learning." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg-deep:    #070b14;
+      --bg-dark:    #0d1526;
+      --bg-card:    #111d35;
+      --bg-glass:   rgba(17, 29, 53, 0.7);
+      --border:     rgba(99, 149, 255, 0.18);
+      --accent:     #4f8ef7;
+      --accent-2:   #7b5ea7;
+      --danger:     #f05252;
+      --success:    #10b981;
+      --warning:    #f59e0b;
+      --text:       #e8edf8;
+      --text-muted: #7a93c0;
+      --glow:       rgba(79, 142, 247, 0.35);
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg-deep);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 50% at 20% 20%, rgba(79,142,247,0.08) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 40% at 80% 80%, rgba(123,94,167,0.08) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+    /* NAVBAR */
+    .navbar {
+      position: sticky; top: 0; z-index: 1000;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 40px; height: 68px;
+      background: rgba(7, 11, 20, 0.85);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+    .nav-brand .logo-icon {
+      width: 36px; height: 36px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center; font-size: 18px;
+    }
+    .nav-brand .brand-text {
+      font-family: 'Outfit', sans-serif; font-size: 1.25rem; font-weight: 700;
+      background: linear-gradient(90deg, var(--accent), #a78bfa);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .nav-links { display: flex; align-items: center; gap: 8px; list-style: none; }
+    .nav-links a {
+      text-decoration: none; color: var(--text-muted);
+      font-size: 0.9rem; font-weight: 500;
+      padding: 8px 16px; border-radius: 8px; transition: all 0.2s;
+    }
+    .nav-links a:hover, .nav-links a.active { color: var(--text); background: rgba(79,142,247,0.12); }
+    .nav-links .btn-nav {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff !important; padding: 8px 20px; border-radius: 8px;
+    }
+    .nav-links .btn-nav:hover { opacity: 0.88; }
+    /* PAGE WRAPPER */
+    .page-wrapper { position: relative; z-index: 1; min-height: calc(100vh - 68px); }
+    /* GLASS CARD */
+    .glass-card {
+      background: var(--bg-glass); border: 1px solid var(--border);
+      border-radius: 20px; backdrop-filter: blur(16px);
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .glass-card:hover { box-shadow: 0 8px 40px var(--glow); transform: translateY(-2px); }
+    /* BUTTONS */
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 12px 28px; border-radius: 10px;
+      font-size: 0.95rem; font-weight: 600;
+      cursor: pointer; border: none; transition: all 0.25s; text-decoration: none;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff; box-shadow: 0 4px 20px rgba(79,142,247,0.35);
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(79,142,247,0.5); }
+    .btn-outline { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+    .btn-outline:hover { background: rgba(79,142,247,0.1); }
+    /* FORM */
+    .form-group { margin-bottom: 20px; }
+    .form-label {
+      display: block; font-size: 0.83rem; font-weight: 600;
+      color: var(--text-muted); letter-spacing: 0.05em;
+      text-transform: uppercase; margin-bottom: 8px;
+    }
+    .form-control {
+      width: 100%; padding: 12px 16px;
+      background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+      border-radius: 10px; color: var(--text); font-size: 0.95rem;
+      font-family: inherit; transition: border-color 0.2s, box-shadow 0.2s; appearance: none;
+    }
+    .form-control:focus {
+      outline: none; border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(79,142,247,0.18); background: rgba(79,142,247,0.05);
+    }
+    select.form-control { cursor: pointer; }
+    option { background: var(--bg-dark); }
+    /* BADGE */
+    .badge { display: inline-flex; align-items: center; gap: 5px; padding: 4px 12px; border-radius: 30px; font-size: 0.78rem; font-weight: 600; }
+    .badge-danger  { background: rgba(240,82,82,0.18);  color: var(--danger); }
+    .badge-success { background: rgba(16,185,129,0.18); color: var(--success); }
+    .badge-warning { background: rgba(245,158,11,0.18); color: var(--warning); }
+    /* FOOTER */
+    footer {
+      text-align: center; padding: 24px; color: var(--text-muted);
+      font-size: 0.82rem; border-top: 1px solid var(--border);
+      background: rgba(7,11,20,0.6);
+    }
+    footer span { color: var(--accent); }
+    /* SCROLLBAR */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg-deep); }
+    ::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 3px; }
+    /* ANIMATIONS */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes pulse-ring {
+      0%   { transform: scale(1);   opacity: 0.7; }
+      100% { transform: scale(1.5); opacity: 0; }
+    }
+    .fade-up { animation: fadeUp 0.6s ease both; }
+    .fade-up-d1 { animation-delay: 0.1s; }
+    .fade-up-d2 { animation-delay: 0.2s; }
+    .fade-up-d3 { animation-delay: 0.3s; }
+    .fade-up-d4 { animation-delay: 0.4s; }
+  </style>
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  <nav class="navbar">
+    <a href="{% url 'home' %}" class="nav-brand">
+      <div class="logo-icon">🧠</div>
+      <span class="brand-text">StrokeGuard AI</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="{% url 'home' %}"    id="nav-home">Home</a></li>
+      <li><a href="{% url 'history' %}" id="nav-history">History</a></li>
+      <li><a href="{% url 'predict' %}" class="btn-nav" id="nav-predict">Get Risk Assessment →</a></li>
+    </ul>
+  </nav>
+  <div class="page-wrapper">{% block content %}{% endblock %}</div>
+  <footer>
+    <p>Built with ❤️ using <span>Django</span> &amp; <span>RandomForest ML</span> &nbsp;|&nbsp; StrokeGuard AI © 2025</p>
+  </footer>
+  <script>
+    const path = window.location.pathname;
+    if (path === '/') document.getElementById('nav-home').classList.add('active');
+    else if (path.startsWith('/predict')) document.getElementById('nav-predict').classList.add('active');
+    else if (path.startsWith('/history')) document.getElementById('nav-history').classList.add('active');
+  </script>
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>
